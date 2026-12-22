@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "glutland:chemikalie"
+    },
+    {
+      "item": "glutland:chemikalie"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    }
+  ],
+  "result": {
+    "item": "glutland:reinigungsbeutel",
+    "count": 1
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SGS",
+    "SCS"
+  ],
+  "key": {
+    "S": {
+      "item": "glutland:altmetall"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "C": {
+      "item": "glutland:schaltkreis"
+    }
+  },
+  "result": {
+    "item": "glutland:geigerzaehler",
+    "count": 1
+  }
+}

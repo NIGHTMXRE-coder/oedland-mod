@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PCP",
+    "P P"
+  ],
+  "key": {
+    "P": {
+      "item": "glutland:rahmenplatte"
+    },
+    "C": {
+      "item": "glutland:schaltkreis"
+    }
+  },
+  "result": {
+    "item": "glutland:rahmen_helm",
+    "count": 1
+  }
+}
