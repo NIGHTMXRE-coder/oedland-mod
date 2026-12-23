@@ -24,9 +24,9 @@ final class Ground {
     static float noise(long seed, int x, int z, int scale) {
         int cellX = Math.floorDiv(x, scale);
         int cellZ = Math.floorDiv(z, scale);
-        float fx = Mth.smoothstep(Math.floorMod(x, scale) / (float) scale);
-        float fz = Mth.smoothstep(Math.floorMod(z, scale) / (float) scale);
-        return Mth.lerp2(fx, fz, value(seed, cellX, cellZ), value(seed, cellX + 1, cellZ),
+        float fx = (float) Mth.smoothstep(Math.floorMod(x, scale) / (float) scale);
+        float fz = (float) Mth.smoothstep(Math.floorMod(z, scale) / (float) scale);
+        return (float) Mth.lerp2(fx, fz, value(seed, cellX, cellZ), value(seed, cellX + 1, cellZ),
                 value(seed, cellX, cellZ + 1), value(seed, cellX + 1, cellZ + 1));
     }
 
