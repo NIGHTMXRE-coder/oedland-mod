@@ -1,0 +1,9 @@
+{
+  "type": "glutland:wasteland",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "glutland:surface",
+    "glutland:ruin",
+    "glutland:dead_tree"
+  ]
+}
