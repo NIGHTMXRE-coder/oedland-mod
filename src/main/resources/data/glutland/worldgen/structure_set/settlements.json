@@ -1,0 +1,42 @@
+{
+  "structures": [
+    {
+      "structure": "glutland:scavangerhouse_01",
+      "weight": 1
+    },
+    {
+      "structure": "glutland:scavangerhouse_02",
+      "weight": 1
+    },
+    {
+      "structure": "glutland:scavangerhouse_03",
+      "weight": 1
+    },
+    {
+      "structure": "glutland:scavangerhouse_04",
+      "weight": 1
+    },
+    {
+      "structure": "glutland:scavangerhouse_05",
+      "weight": 1
+    },
+    {
+      "structure": "glutland:scavangerhouse_06",
+      "weight": 1
+    },
+    {
+      "structure": "glutland:raiderhourse_01",
+      "weight": 1
+    },
+    {
+      "structure": "glutland:cannibal_house_01",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 14,
+    "separation": 7,
+    "salt": 91734017
+  }
+}

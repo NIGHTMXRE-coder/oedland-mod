@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "glutland:shipwreck_01",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 14,
+    "separation": 10,
+    "salt": 91734085
+  }
+}

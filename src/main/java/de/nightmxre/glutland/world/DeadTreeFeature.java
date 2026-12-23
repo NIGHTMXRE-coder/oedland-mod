@@ -5,9 +5,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -32,9 +32,9 @@ public class DeadTreeFeature extends Feature<NoneFeatureConfiguration> {
             return true;
         }
 
-        Block wood = random.nextBoolean() ? Blocks.STRIPPED_SPRUCE_WOOD : Blocks.DARK_OAK_WOOD;
+        BlockState wood = Ground.modBlock("molder_wood_log", Blocks.STRIPPED_SPRUCE_LOG);
         int height = 3 + random.nextInt(5);
-        for (int y = 0; y < height; y++) level.setBlock(base.above(y), wood.defaultBlockState(), 2);
+        for (int y = 0; y < height; y++) level.setBlock(base.above(y), wood, 2);
 
         int branches = 1 + random.nextInt(3);
         for (int i = 0; i < branches; i++) {
@@ -43,9 +43,9 @@ public class DeadTreeFeature extends Feature<NoneFeatureConfiguration> {
             int length = 1 + random.nextInt(2);
             for (int step = 0; step < length; step++) {
                 tip = tip.relative(direction);
-                level.setBlock(tip, wood.defaultBlockState().setValue(RotatedPillarBlock.AXIS, direction.getAxis()), 2);
+                level.setBlock(tip, wood.trySetValue(RotatedPillarBlock.AXIS, direction.getAxis()), 2);
             }
-            level.setBlock(tip.above(), Blocks.SPRUCE_FENCE.defaultBlockState(), 2);
+            level.setBlock(tip.above(), Ground.modBlock("molder_wood_fence", Blocks.SPRUCE_FENCE), 2);
         }
         return true;
     }

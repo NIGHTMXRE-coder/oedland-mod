@@ -1,0 +1,84 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": "#minecraft:is_overworld",
+  "spawners": [
+    {
+      "type": "fallout_wastelands_:feral_ghoul",
+      "weight": 90,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "fallout_wastelands_:radroach",
+      "weight": 50,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "fallout_wastelands_:radscorpion",
+      "weight": 20,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "fallout_wastelands_:raiderscavanger",
+      "weight": 30,
+      "minCount": 1,
+      "maxCount": 3
+    },
+    {
+      "type": "fallout_wastelands_:raider_dustwalker",
+      "weight": 20,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "fallout_wastelands_:blastmaster_raider",
+      "weight": 6,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "fallout_wastelands_:cannibal_00",
+      "weight": 10,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "fallout_wastelands_:cannibal_01",
+      "weight": 10,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "fallout_wastelands_:cannibal_02",
+      "weight": 10,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "fallout_wastelands_:lobotomite_walker",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "fallout_wastelands_:gecko",
+      "weight": 20,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "fallout_wastelands_:floater",
+      "weight": 5,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "fallout_wastelands_:spiderfloater",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 2
+    }
+  ]
+}

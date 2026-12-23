@@ -3,7 +3,18 @@
   "biomes": "#minecraft:is_overworld",
   "features": [
     "glutland:surface",
+    "glutland:cityruins",
+    "glutland:cityscraps",
     "glutland:ruin",
-    "glutland:dead_tree"
+    "glutland:dead_tree",
+    "fallout_wastelands_:burnedtree",
+    "fallout_wastelands_:burnedtreeless",
+    "fallout_wastelands_:rock_01",
+    "glutland:wastelandgrassbush",
+    "glutland:wasteland_dried_grass",
+    "glutland:wastelandburntgrass",
+    "glutland:wastelandshortburntgrass",
+    "glutland:wastelandpebble",
+    "fallout_wastelands_:yukaplant"
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "structures": [
+    {
+      "structure": "glutland:minimart",
+      "weight": 1
+    },
+    {
+      "structure": "glutland:radiotower_1",
+      "weight": 1
+    },
+    {
+      "structure": "glutland:ghoulfarm_01",
+      "weight": 1
+    },
+    {
+      "structure": "glutland:radscorpioncave_1",
+      "weight": 1
+    },
+    {
+      "structure": "glutland:cannibalcave_01",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 20,
+    "separation": 9,
+    "salt": 91734034
+  }
+}

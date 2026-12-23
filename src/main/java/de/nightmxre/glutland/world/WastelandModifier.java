@@ -14,7 +14,7 @@ import net.minecraftforge.common.world.ModifiableBiomeInfo;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /**
- * Strips the green out of a biome: vanilla plants, snow, springs and farm animals go,
+ * Strips the green out of a biome: vanilla plants, snow, springs, animals and monsters go,
  * the colours turn to dust, and the wasteland features are appended.
  * Only vanilla entries are removed, so other mods keep what they add.
  */
@@ -45,10 +45,12 @@ public record WastelandModifier(HolderSet<Biome> biomes, HolderSet<PlacedFeature
                 .map(key -> key.location().getPath().equals("spring_water")).orElse(false));
         features.forEach(feature -> generation.getFeatures(GenerationStep.Decoration.TOP_LAYER_MODIFICATION).add(feature));
 
-        builder.getMobSpawnSettings().getSpawner(MobCategory.CREATURE).removeIf(spawn -> {
-            ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(spawn.type);
-            return id != null && id.getNamespace().equals("minecraft");
-        });
+        for (MobCategory category : new MobCategory[] {MobCategory.CREATURE, MobCategory.MONSTER}) {
+            builder.getMobSpawnSettings().getSpawner(category).removeIf(spawn -> {
+                ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(spawn.type);
+                return id != null && id.getNamespace().equals("minecraft");
+            });
+        }
     }
 
     private static boolean isVanilla(Holder<PlacedFeature> feature) {

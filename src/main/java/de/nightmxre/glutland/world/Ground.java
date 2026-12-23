@@ -1,23 +1,35 @@
 package de.nightmxre.glutland.world;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraftforge.registries.ForgeRegistries;
 
 /** Shared helpers for the wasteland features. */
 final class Ground {
+    static final String WASTELANDS = "fallout_wastelands_";
+    private static final TagKey<Block> SOIL = TagKey.create(Registries.BLOCK, new ResourceLocation("glutland", "soil"));
+
     static BlockPos surface(WorldGenLevel level, int x, int z) {
         return new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), z);
     }
 
     static boolean isSoil(BlockState state) {
-        return state.is(Blocks.COARSE_DIRT) || state.is(Blocks.PACKED_MUD) || state.is(Blocks.GRAVEL)
-                || state.is(Blocks.ROOTED_DIRT) || state.is(Blocks.BROWN_TERRACOTTA) || state.is(Blocks.SAND)
-                || state.is(Blocks.RED_SAND) || state.is(Blocks.DIRT) || state.is(Blocks.GRASS_BLOCK)
-                || state.is(Blocks.STONE) || state.is(Blocks.TERRACOTTA);
+        return state.is(SOIL);
+    }
+
+    /** A block of the installed wasteland mod, or the vanilla stand-in if it is missing. */
+    static BlockState modBlock(String name, Block fallback) {
+        ResourceLocation id = new ResourceLocation(WASTELANDS, name);
+        return ForgeRegistries.BLOCKS.containsKey(id)
+                ? ForgeRegistries.BLOCKS.getValue(id).defaultBlockState() : fallback.defaultBlockState();
     }
 
     /** Smooth value noise in 0..1, identical across chunk borders. */

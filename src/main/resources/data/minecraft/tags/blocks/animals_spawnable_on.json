@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "fallout_wastelands_:wasteland_dirt",
+    "fallout_wastelands_:wastelanddrydirt",
+    "fallout_wastelands_:wastelandgravel",
+    "fallout_wastelands_:rockydirt",
+    "fallout_wastelands_:wasteland_stone"
+  ]
+}

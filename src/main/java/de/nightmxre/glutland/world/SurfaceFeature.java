@@ -77,11 +77,10 @@ public class SurfaceFeature extends Feature<NoneFeatureConfiguration> {
 
     private static BlockState earth(long seed, int x, int z) {
         float n = Ground.noise(seed, x, z, 11) * 0.75f + Ground.noise(seed + 7, x, z, 3) * 0.25f;
-        if (n < 0.28f) return Blocks.GRAVEL.defaultBlockState();
-        if (n < 0.44f) return Blocks.PACKED_MUD.defaultBlockState();
-        if (n < 0.68f) return Blocks.COARSE_DIRT.defaultBlockState();
-        if (n < 0.78f) return Blocks.ROOTED_DIRT.defaultBlockState();
-        return Blocks.BROWN_TERRACOTTA.defaultBlockState();
+        if (n < 0.28f) return Ground.modBlock("wastelandgravel", Blocks.GRAVEL);
+        if (n < 0.62f) return Ground.modBlock("wasteland_dirt", Blocks.COARSE_DIRT);
+        if (n < 0.74f) return Ground.modBlock("rockydirt", Blocks.ROOTED_DIRT);
+        return Ground.modBlock("wastelanddrydirt", Blocks.PACKED_MUD);
     }
 
     private static int roadOffset(long seed, int along) {
@@ -95,13 +94,12 @@ public class SurfaceFeature extends Feature<NoneFeatureConfiguration> {
 
     private static BlockState road(long seed, int x, int z) {
         float wear = Ground.value(seed + 53, x, z);
-        if (wear < 0.16f) return Blocks.GRAVEL.defaultBlockState();
+        if (wear < 0.14f) return Ground.modBlock("wastelandgravel", Blocks.GRAVEL);
         boolean alongX = Math.floorMod(z + roadOffset(seed, x), ROAD_SPACING) == 3;
         boolean alongZ = Math.floorMod(x + roadOffset(seed + 1, z), ROAD_SPACING) == 3;
         if ((alongX && Math.floorMod(x, 6) < 3) || (alongZ && Math.floorMod(z, 6) < 3)) {
-            return Blocks.YELLOW_TERRACOTTA.defaultBlockState();
+            return Ground.modBlock("wasteland_road_yellow", Blocks.YELLOW_TERRACOTTA);
         }
-        if (wear < 0.30f) return Blocks.ANDESITE.defaultBlockState();
-        return Blocks.CYAN_TERRACOTTA.defaultBlockState();
+        return Ground.modBlock("wasteland_road_block", Blocks.CYAN_TERRACOTTA);
     }
 }
