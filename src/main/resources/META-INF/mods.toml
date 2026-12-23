@@ -4,7 +4,7 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="glutland"
-version="3.0.0"
+version="3.1.0"
 displayName="Glutland"
 authors="NIGHTMXRE"
 description='''Ein verstrahltes Ödland.'''
@@ -27,5 +27,19 @@ side="BOTH"
 modId="fallout_wastelands_"
 mandatory=true
 versionRange="[1.0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.glutland]]
+modId="marsfalloutmobs"
+mandatory=true
+versionRange="[0.8,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.glutland]]
+modId="fallout_inspired_power_armor"
+mandatory=true
+versionRange="[1,)"
 ordering="AFTER"
 side="BOTH"

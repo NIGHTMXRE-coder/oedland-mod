@@ -5,7 +5,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -13,13 +12,19 @@ import net.minecraftforge.common.loot.IGlobalLootModifier;
 import net.minecraftforge.common.loot.LootModifier;
 import net.minecraftforge.registries.ForgeRegistries;
 
-/** Adds TaCZ guns and ammo to chests, when TaCZ is installed. */
+/** Shares the items of the installed Fallout mods between their containers. */
 public class AddLootModifier extends LootModifier {
     public static final Codec<AddLootModifier> CODEC = RecordCodecBuilder.create(
             instance -> codecStart(instance).apply(instance, AddLootModifier::new));
 
-    private static final String[] AMMO = {"tacz:9mm", "tacz:45acp", "tacz:556x45", "tacz:762x39", "tacz:12g"};
-    private static final String[] GUNS = {"tacz:glock_17", "tacz:m1911", "tacz:m870", "tacz:ak47"};
+    private static final String MARS = "marsfalloutmobs:";
+    private static final String ARMOR = "fallout_inspired_power_armor:";
+
+    private static final String[] AMMO = {"10mm_round", "38_round", "45_round", "308_round", "12_gauge_shell"};
+    private static final String[] PIPE_GUNS = {"pipe_pistol", "pipe_revolver", "pipe_rifle",
+            "pipe_bolt_action_pistol", "pipe_bolt_action_rifle"};
+    private static final String[] GOOD_GUNS = {"n99_10mm_pistol", "double_barrel_shotgun"};
+    private static final String[] PIECES = {"helmet", "chestplate", "leggings", "boots"};
 
     public AddLootModifier(LootItemCondition[] conditions) {
         super(conditions);
@@ -27,25 +32,68 @@ public class AddLootModifier extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
-        if (!context.getQueriedLootTableId().getPath().startsWith("chests/")) return loot;
+        ResourceLocation table = context.getQueriedLootTableId();
+        String path = table.getPath();
+        if (!path.startsWith("chests/")) return loot;
         RandomSource random = context.getRandom();
-        if (random.nextFloat() < 0.35f) {
-            tacz(loot, "tacz:ammo", "AmmoId", AMMO[random.nextInt(AMMO.length)], 8 + random.nextInt(25));
+        boolean mars = table.getNamespace().equals("marsfalloutmobs");
+
+        // The expansion's own chests already hold its guns and supplies.
+        if (!mars) {
+            if (random.nextFloat() < 0.30f) {
+                tacz(loot, "tacz:ammo", "AmmoId", pick(random, AMMO), 6 + random.nextInt(19));
+            }
+            float gun = random.nextFloat();
+            if (gun < 0.015f) {
+                tacz(loot, "tacz:modern_kinetic_gun", "GunId", pick(random, GOOD_GUNS), 1);
+            } else if (gun < 0.06f) {
+                tacz(loot, "tacz:modern_kinetic_gun", "GunId", pick(random, PIPE_GUNS), 1);
+            }
         }
-        if (random.nextFloat() < 0.05f) {
-            tacz(loot, "tacz:modern_kinetic_gun", "GunId", GUNS[random.nextInt(GUNS.length)], 1);
+
+        if (table.getNamespace().equals("fallout_wastelands_")) {
+            if (random.nextFloat() < 0.35f) add(loot, MARS + "bottlecap", 2 + random.nextInt(8));
+            if (random.nextFloat() < 0.12f) add(loot, MARS + "stimpak", 1);
+            if (random.nextFloat() < 0.08f) add(loot, MARS + "radaway", 1);
+            if (random.nextFloat() < 0.06f) add(loot, MARS + "rad_x", 1);
+            if (random.nextFloat() < 0.15f) add(loot, MARS + "nuka_cola", 1 + random.nextInt(2));
+        }
+
+        if (path.equals("chests/bo_stier_1")) {
+            armor(loot, random, 0.20f, "t_45_", "t_60_");
+            if (random.nextFloat() < 0.08f) add(loot, ARMOR + "laser_rifle", 1);
+        } else if (path.equals("chests/enclavelootable")) {
+            armor(loot, random, 0.20f, "xo_1_");
+            if (random.nextFloat() < 0.08f) add(loot, ARMOR + "plasma_rifle", 1);
+        } else if (path.startsWith("chests/militarytier_") || path.equals("chests/vault/armory")) {
+            armor(loot, random, 0.07f, "t_45_", "t_5_1_");
+            if (random.nextFloat() < 0.10f) add(loot, ARMOR + "fusion_core", 1);
         }
         return loot;
     }
 
-    private static void tacz(ObjectArrayList<ItemStack> loot, String itemId, String key, String value, int count) {
+    private static void armor(ObjectArrayList<ItemStack> loot, RandomSource random, float chance, String... models) {
+        if (random.nextFloat() < chance) add(loot, ARMOR + pick(random, models) + pick(random, PIECES), 1);
+    }
+
+    private static String pick(RandomSource random, String[] values) {
+        return values[random.nextInt(values.length)];
+    }
+
+    /** Returns the added stack, or an empty one if the item does not exist. */
+    private static ItemStack add(ObjectArrayList<ItemStack> loot, String itemId, int count) {
         ResourceLocation id = new ResourceLocation(itemId);
-        if (!ForgeRegistries.ITEMS.containsKey(id)) return;
-        Item item = ForgeRegistries.ITEMS.getValue(id);
-        ItemStack stack = new ItemStack(item, count);
-        stack.getOrCreateTag().putString(key, value);
-        if (key.equals("GunId")) stack.getOrCreateTag().putString("GunFireMode", value.endsWith("ak47") ? "AUTO" : "SEMI");
+        if (!ForgeRegistries.ITEMS.containsKey(id)) return ItemStack.EMPTY;
+        ItemStack stack = new ItemStack(ForgeRegistries.ITEMS.getValue(id), count);
         loot.add(stack);
+        return stack;
+    }
+
+    private static void tacz(ObjectArrayList<ItemStack> loot, String itemId, String key, String name, int count) {
+        ItemStack stack = add(loot, itemId, count);
+        if (stack.isEmpty()) return;
+        stack.getOrCreateTag().putString(key, "marsfallout:" + name);
+        if (key.equals("GunId")) stack.getOrCreateTag().putString("GunFireMode", "SEMI");
     }
 
     @Override

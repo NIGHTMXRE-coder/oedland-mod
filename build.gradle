@@ -2,7 +2,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 
-version = '3.0.0'
+version = '3.1.0'
 group = 'de.nightmxre.glutland'
 base { archivesName = 'glutland-1.20.1' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
