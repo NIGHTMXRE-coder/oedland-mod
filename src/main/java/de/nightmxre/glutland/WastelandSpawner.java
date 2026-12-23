@@ -32,6 +32,9 @@ import java.util.stream.Stream;
 @Mod.EventBusSubscriber(modid = "glutland")
 public final class WastelandSpawner {
     private static final String PATROL_TAG = "glutland_patrol";
+    /** For lone creatures that, like the patrols, would never despawn on their own. */
+    private static final String STRAY_TAG = "glutland_stray";
+    private static final String ADDITIONS = "fallout_additions:";
     private static final int ROAMER_CAP = 9;
 
     private record Group(String id, int weight, int min, int max) {}
@@ -48,6 +51,10 @@ public final class WastelandSpawner {
             new Group("fallout_wastelands_:raider_dustwalker", 6, 1, 2),
             new Group("fallout_wastelands_:cannibal_00", 4, 1, 2),
             new Group("fallout_wastelands_:lobotomite_walker", 3, 1, 2),
+            // Only there with Fallout Additions; the two robots leave players alone.
+            new Group("fallout_additions:nightstalker", 6, 1, 2),
+            new Group("fallout_additions:mr_handy", 2, 1, 1),
+            new Group("fallout_additions:securitron_police", 1, 1, 1),
     };
     private static final Set<String> ROAMER_IDS = Stream.of(ROAMERS).map(Group::id).collect(Collectors.toSet());
 
@@ -78,16 +85,25 @@ public final class WastelandSpawner {
                 mob -> ROAMER_IDS.contains(String.valueOf(ForgeRegistries.ENTITY_TYPES.getKey(mob.getType())))).size();
         if (nearby >= ROAMER_CAP) return;
 
+        List<Group> available = Stream.of(ROAMERS)
+                .filter(group -> ForgeRegistries.ENTITY_TYPES.containsKey(new ResourceLocation(group.id())))
+                .toList();
         int total = 0;
-        for (Group group : ROAMERS) total += group.weight();
+        for (Group group : available) total += group.weight();
+        if (total == 0) return;
         int roll = random.nextInt(total);
-        for (Group group : ROAMERS) {
+        for (Group group : available) {
             roll -= group.weight();
             if (roll >= 0) continue;
             BlockPos center = around(level, player, random, 32, 56);
             if (center == null) return;
             int count = group.min() + random.nextInt(group.max() - group.min() + 1);
-            for (int i = 0; i < count; i++) spawn(level, group.id(), center, random);
+            for (int i = 0; i < count; i++) {
+                Entity entity = spawn(level, group.id(), center, random);
+                if (entity != null && group.id().startsWith(ADDITIONS)) {
+                    entity.getPersistentData().putBoolean(STRAY_TAG, true);
+                }
+            }
             return;
         }
     }
@@ -99,17 +115,25 @@ public final class WastelandSpawner {
         BlockPos center = around(level, player, random, 48, 72);
         if (center == null) return;
 
-        for (String member : new String[] {"mutant", "mutant", "centuar"}) {
-            Entity entity = spawn(level, SQUAD + member, center, random);
+        // Fallout Additions has the better looking super mutants.
+        boolean additions = ForgeRegistries.ENTITY_TYPES.containsKey(new ResourceLocation(ADDITIONS + "super_mutant"));
+        String[] members = additions
+                ? new String[] {ADDITIONS + "super_mutant", ADDITIONS + "super_mutant_heavy", SQUAD + "centuar"}
+                : new String[] {SQUAD + "mutant", SQUAD + "mutant", SQUAD + "centuar"};
+        for (String member : members) {
+            Entity entity = spawn(level, member, center, random);
             if (entity != null) entity.getPersistentData().putBoolean(PATROL_TAG, true);
         }
     }
 
-    /** The patrols are persistent by their own mod's choice, so they are taken away once nobody is near. */
+    /** These creatures are persistent by their own mod's choice, so they are taken away once nobody is near. */
     private static void removeDistantPatrols(ServerLevel level) {
         List<Entity> gone = new ArrayList<>();
         for (Entity entity : level.getAllEntities()) {
-            if (entity.getPersistentData().getBoolean(PATROL_TAG) && level.getNearestPlayer(entity, 128) == null) {
+            boolean ours = entity.getPersistentData().getBoolean(PATROL_TAG)
+                    || entity.getPersistentData().getBoolean(STRAY_TAG);
+            // Somebody who gave one a name tag wants to keep it.
+            if (ours && !entity.hasCustomName() && level.getNearestPlayer(entity, 128) == null) {
                 gone.add(entity);
             }
         }

@@ -1,0 +1,177 @@
+package de.nightmxre.glutland.client;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.material.FogType;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ViewportEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import org.joml.Vector3f;
+
+/**
+ * Dust storms: brown haze, blowing dust and a howling wind.
+ * When one comes depends only on the time of day, so everyone on a server sees the same storm
+ * without anything having to be sent. The first one is certain: /time set 30000
+ */
+@Mod.EventBusSubscriber(modid = "glutland", value = Dist.CLIENT)
+public final class DustStorm {
+    private static final float STORM_CHANCE = 0.3f;
+    /** Ticks a storm takes to build up and to die down. */
+    private static final int RAMP = 200;
+    private static final float SIGHT = 36f;
+
+    private static float strength;
+    private static float lastStrength;
+    /** How open to the sky the player is: nothing reaches into caves. */
+    private static float open;
+    private static float lastOpen;
+    private static Wind wind;
+    private static int windPause;
+
+    private DustStorm() {
+    }
+
+    /** How strong the storm is at this time, from 0 to 1. */
+    private static float forecast(long time) {
+        long day = Math.floorDiv(time, 24000L);
+        return Math.max(storm(day, time), storm(day - 1, time));
+    }
+
+    private static float storm(long day, long time) {
+        if (day < 1 || (day != 1 && roll(day, 1) >= STORM_CHANCE)) return 0;
+        long start = day * 24000L + (day == 1 ? 5800 : (long) (roll(day, 2) * 20000));
+        long end = start + 2400 + (long) (roll(day, 3) * 2400);
+        return Mth.clamp(Math.min(time - start, end - time) / (float) RAMP, 0f, 1f);
+    }
+
+    private static float roll(long day, int salt) {
+        long h = day * 341873128712L + salt * 132897987541L;
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+        return ((h ^ (h >>> 31)) >>> 40) / (float) (1 << 24);
+    }
+
+    @SubscribeEvent
+    public static void onTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        Minecraft minecraft = Minecraft.getInstance();
+        ClientLevel level = minecraft.level;
+        if (level == null || minecraft.player == null || level.dimension() != Level.OVERWORLD) {
+            strength = lastStrength = 0;
+            return;
+        }
+        lastStrength = strength;
+        lastOpen = open;
+        if (minecraft.isPaused()) return;
+
+        strength = Mth.approach(strength, forecast(level.getDayTime()), 0.01f);
+        int light = level.getBrightness(LightLayer.SKY, BlockPos.containing(minecraft.player.getEyePosition()));
+        open = Mth.approach(open, Mth.clamp(light / 12f, 0f, 1f), 0.04f);
+        if (strength <= 0) return;
+
+        blowDust(minecraft, level);
+        if (windPause > 0) {
+            windPause--;
+        } else if (wind == null || !minecraft.getSoundManager().isActive(wind)) {
+            wind = new Wind();
+            minecraft.getSoundManager().play(wind);
+            windPause = 40;
+        }
+    }
+
+    private static void blowDust(Minecraft minecraft, ClientLevel level) {
+        RandomSource random = level.getRandom();
+        double angle = roll(level.getDayTime() / 24000L, 4) * Math.PI * 2;
+        double windX = Math.cos(angle) * 0.55;
+        double windZ = Math.sin(angle) * 0.55;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int count = (int) (strength * open * 30);
+        for (int i = 0; i < count; i++) {
+            // Start a little upwind, so the dust sweeps past the player.
+            double x = minecraft.player.getX() + (random.nextDouble() - 0.5) * 28 - windX * 8;
+            double y = minecraft.player.getY() + random.nextDouble() * 9 - 2;
+            double z = minecraft.player.getZ() + (random.nextDouble() - 0.5) * 28 - windZ * 8;
+            pos.set(x, y, z);
+            if (!level.getBlockState(pos).isAir() || !level.canSeeSky(pos)) continue;
+
+            float shade = 0.85f + random.nextFloat() * 0.3f;
+            Particle particle = minecraft.particleEngine.createParticle(
+                    new DustParticleOptions(new Vector3f(0.66f * shade, 0.52f * shade, 0.34f * shade),
+                            0.8f + random.nextFloat()), x, y, z, 0, 0, 0);
+            if (particle != null) {
+                particle.setParticleSpeed(windX, (random.nextDouble() - 0.5) * 0.08, windZ);
+            }
+        }
+    }
+
+    private static float felt(double partialTick) {
+        float partial = (float) partialTick;
+        return Mth.lerp(partial, lastStrength, strength) * Mth.lerp(partial, lastOpen, open);
+    }
+
+    @SubscribeEvent
+    public static void onFog(ViewportEvent.RenderFog event) {
+        float storm = felt(event.getPartialTick());
+        if (storm <= 0 || event.getType() != FogType.NONE) return;
+        float far = event.getFarPlaneDistance();
+        if (far <= SIGHT) return;
+        event.setFarPlaneDistance((float) (far * Math.pow(SIGHT / far, storm)));
+        event.setNearPlaneDistance(Mth.lerp(storm, event.getNearPlaneDistance(), 0f));
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onFogColor(ViewportEvent.ComputeFogColor event) {
+        float storm = felt(event.getPartialTick());
+        ClientLevel level = Minecraft.getInstance().level;
+        if (storm <= 0 || level == null || event.getCamera().getFluidInCamera() != FogType.NONE) return;
+        float daylight = level.getSkyDarken((float) event.getPartialTick());
+        event.setRed(Mth.lerp(storm, event.getRed(), 0.60f * daylight));
+        event.setGreen(Mth.lerp(storm, event.getGreen(), 0.45f * daylight));
+        event.setBlue(Mth.lerp(storm, event.getBlue(), 0.28f * daylight));
+    }
+
+    /** Minecraft's own gliding wind, played low and gusty, so no sound files are needed. */
+    private static final class Wind extends AbstractTickableSoundInstance {
+        private int age;
+
+        Wind() {
+            super(SoundEvents.ELYTRA_FLYING, SoundSource.WEATHER, SoundInstance.createUnseededRandom());
+            looping = true;
+            delay = 0;
+            volume = 0.01f;
+            relative = true;
+            attenuation = SoundInstance.Attenuation.NONE;
+        }
+
+        @Override
+        public boolean canStartSilent() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            if (strength <= 0 || Minecraft.getInstance().level == null) {
+                stop();
+                return;
+            }
+            age++;
+            float gust = 0.8f + 0.2f * Mth.sin(age / 23f) * Mth.sin(age / 61f);
+            volume = Math.max(0.01f, strength * open * gust * 0.8f);
+            pitch = 0.6f + 0.08f * Mth.sin(age / 37f);
+        }
+    }
+}

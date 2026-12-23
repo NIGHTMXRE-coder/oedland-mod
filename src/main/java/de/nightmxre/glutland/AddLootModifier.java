@@ -34,6 +34,24 @@ public class AddLootModifier extends LootModifier {
     private static final String[] PACK_AMMO = {"fallout:10mm", "tacz:556x45"};
     private static final String[] PLAIN_AMMO = {"marsfallout:10mm_round"};
 
+    private static final String ADDITIONS = "fallout_additions:";
+
+    // Outfits of Fallout Additions, one piece at a time.
+    private static final String[] CIVILIAN_CLOTHES = {
+            "dirty_suit_chestplate", "dirty_suit_leggings", "deteriorated_cowboy_outfit_helmet",
+            "deteriorated_cowboy_outfit_chestplate", "deteriorated_cowboy_outfit_leggings", "minuteman_suit_helmet",
+            "minuteman_suit_chestplate", "minuteman_suit_leggings", "kings_suit_chestplate", "kings_suit_leggings",
+            "the_king_suit_chestplate", "the_king_suit_leggings"};
+    private static final String[] RAIDER_CLOTHES = {"bandit_suit_chestplate", "bandit_suit_leggings",
+            "powder_ganger_suit_chestplate", "powder_ganger_suit_leggings"};
+    private static final String[] NCR = {"ncr_scout_armor_helmet", "ncr_scout_armor_chestplate",
+            "ncr_scout_armor_leggings", "ncr_scout_armor_helmet", "ncr_scout_armor_chestplate",
+            "ncr_scout_armor_leggings", "ncr_ranger_armor_helmet", "ncr_ranger_armor_chestplate",
+            "ncr_ranger_armor_leggings", "green_beret_helmet", "red_beret_helmet"};
+    private static final String[] LEGION = {"legion_armor_helmet", "legion_armor_chestplate",
+            "legion_armor_leggings", "legion_armor_helmet", "legion_armor_chestplate", "legion_armor_leggings",
+            "centurion_armor_helmet", "centurion_armor_chestplate", "centurion_armor_leggings"};
+
     public AddLootModifier(LootItemCondition[] conditions) {
         super(conditions);
     }
@@ -70,6 +88,8 @@ public class AddLootModifier extends LootModifier {
             if (random.nextFloat() < 0.15f) add(loot, MARS + "nuka_cola", 1 + random.nextInt(2));
         }
 
+        additions(loot, random, table);
+
         if (path.equals("chests/bo_stier_1")) {
             armor(loot, random, 0.20f, "t_45_", "t_60_");
             if (random.nextFloat() < 0.08f) {
@@ -93,6 +113,35 @@ public class AddLootModifier extends LootModifier {
             if (pack && random.nextFloat() < 0.10f) ammo(loot, "fallout:fusion_cell", 6 + random.nextInt(11));
         }
         return loot;
+    }
+
+    /** Clothes and keepsakes of Fallout Additions; does nothing if that mod is not installed. */
+    private static void additions(ObjectArrayList<ItemStack> loot, RandomSource random, ResourceLocation table) {
+        String path = table.getPath();
+        boolean wastelands = table.getNamespace().equals("fallout_wastelands_");
+        if (path.equals("chests/bo_stier_1")) {
+            if (random.nextFloat() < 0.15f) {
+                add(loot, ADDITIONS + (random.nextBoolean()
+                        ? "brotherhood_scribe_robes_chestplate" : "brotherhood_scribe_robes_leggings"), 1);
+            }
+        }
+        if (!wastelands) return;
+
+        if (path.startsWith("chests/civiliantier_") || path.startsWith("chests/scavangertier_")) {
+            if (random.nextFloat() < 0.14f) add(loot, ADDITIONS + pick(random, CIVILIAN_CLOTHES), 1);
+            if (random.nextFloat() < 0.04f) add(loot, ADDITIONS + "backpack", 1);
+            if (random.nextFloat() < 0.10f) add(loot, ADDITIONS + "poker_coin", 2 + random.nextInt(4));
+            if (random.nextFloat() < 0.02f) add(loot, ADDITIONS + "snow_globe", 1);
+        } else if (path.startsWith("chests/raider") || path.startsWith("chests/cannibaltier_")) {
+            if (random.nextFloat() < 0.14f) add(loot, ADDITIONS + pick(random, RAIDER_CLOTHES), 1);
+            if (random.nextFloat() < 0.10f) add(loot, ADDITIONS + "poker_coin", 2 + random.nextInt(4));
+        } else if (path.startsWith("chests/militarytier_")) {
+            if (random.nextFloat() < 0.12f) add(loot, ADDITIONS + pick(random, NCR), 1);
+            if (random.nextFloat() < 0.04f) add(loot, ADDITIONS + pick(random, LEGION), 1);
+            if (random.nextFloat() < 0.05f) add(loot, ADDITIONS + "ncr_dog_tags", 1);
+        } else if (path.startsWith("chests/sciencetier_")) {
+            if (random.nextFloat() < 0.04f) add(loot, ADDITIONS + "water_chip", 1);
+        }
     }
 
     private static void armor(ObjectArrayList<ItemStack> loot, RandomSource random, float chance, String... models) {

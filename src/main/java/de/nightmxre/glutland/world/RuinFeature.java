@@ -25,6 +25,8 @@ public class RuinFeature extends Feature<NoneFeatureConfiguration> {
             {"fridge", "foodtier_1"}, {"medical_box", "hospitaltier_1"}, {"ammo_box", "ammotier_1"},
             {"locker", "civiliantier_1"}, {"filing_cabinet", "scavangertier_1"}, {"trash_bin", "trashtier_1"}};
     private static final String[] CLUTTER = {"tire_stack", "metal_barrel", "radiation_barrel", "television", "oven", "sandbags"};
+    private static final String ADDITIONS = "fallout_additions:";
+    private static final String[] SOFAS = {"orange_sofa", "green_sofa", "white_sofa", "blue_sofa"};
 
     public RuinFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);
@@ -91,6 +93,13 @@ public class RuinFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
 
+        // A few of the houses used to be gambling dens.
+        BlockState slots = Ground.optionalBlock(ADDITIONS + "slot_machine");
+        if (slots != null && random.nextFloat() < 0.08f) {
+            casino(level, random, base, width, depth, slots);
+            return true;
+        }
+
         // Furniture along the back wall, clutter in the room.
         for (int x = 1; x < width - 1; x++) {
             float roll = random.nextFloat();
@@ -109,7 +118,48 @@ public class RuinFeature extends Feature<NoneFeatureConfiguration> {
                 level.setBlock(base.offset(x, 0, z), facing(Ground.modBlock(name, Blocks.COBBLESTONE_SLAB), direction), 2);
             }
         }
+        livingRoom(level, random, base, width, depth);
         return true;
+    }
+
+    /** Sofa, table and traces of the people who came later. */
+    private static void livingRoom(WorldGenLevel level, RandomSource random, BlockPos base, int width, int depth) {
+        if (random.nextFloat() < 0.5f) {
+            boolean left = random.nextBoolean();
+            BlockState sofa = Ground.optionalBlock(ADDITIONS + SOFAS[random.nextInt(SOFAS.length)]);
+            if (sofa != null) {
+                BlockPos at = base.offset(left ? 1 : width - 2, 0, 1 + random.nextInt(depth - 3));
+                level.setBlock(at, facing(sofa, left ? Direction.EAST : Direction.WEST), 2);
+            }
+        }
+        if (random.nextFloat() < 0.35f) {
+            BlockState table = Ground.optionalBlock(ADDITIONS + "table");
+            if (table != null) level.setBlock(base.offset(width / 2, 0, depth / 2), table, 2);
+        }
+        if (random.nextFloat() < 0.10f) {
+            BlockState splash = Ground.optionalBlock(ADDITIONS + "blood_splash");
+            BlockPos at = base.offset(1 + random.nextInt(width - 2), 0, 1 + random.nextInt(depth - 3));
+            if (splash != null && level.getBlockState(at).isAir()) level.setBlock(at, splash, 2);
+        }
+        if (random.nextFloat() < 0.05f) {
+            BlockState meat = Ground.optionalBlock(ADDITIONS + "meatbag");
+            BlockPos at = base.offset(1 + random.nextInt(width - 2), 0, 1 + random.nextInt(depth - 3));
+            if (meat != null && level.getBlockState(at).isAir()) level.setBlock(at, meat, 2);
+        }
+    }
+
+    private static void casino(WorldGenLevel level, RandomSource random, BlockPos base, int width, int depth,
+                               BlockState slots) {
+        for (int x = 1; x < width - 1; x += 2) {
+            level.setBlock(base.offset(x, 0, depth - 2), facing(slots, Direction.NORTH), 2);
+        }
+        BlockState table = Ground.optionalBlock(ADDITIONS + "casino_table");
+        if (table != null) {
+            level.setBlock(base.offset(width / 2 - 1, 0, depth / 2 - 1), table, 2);
+            level.setBlock(base.offset(width / 2, 0, depth / 2 - 1), table, 2);
+        }
+        container(level, random, base.offset(1, 0, 1),
+                facing(Ground.modBlock("locker", Blocks.CHEST), Direction.EAST), "civiliantier_1");
     }
 
     private static void container(WorldGenLevel level, RandomSource random, BlockPos pos, BlockState block, String table) {

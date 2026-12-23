@@ -15,10 +15,23 @@ import java.util.Set;
 @Mod.EventBusSubscriber(modid = "glutland")
 public final class NoPowerArmorMobs {
     private static final Set<String> REMOVED = Set.of(
-            "brotherhood_t_45soldier", "brotherhood_t_51", "brotherhood_t_60",
-            "enclavex_01soldier", "enclave_x_02soldier", "enclave_x_03_soldier", "enclave_ap_soldier",
-            "raider_leader", "armored_raider", "experienced_raider", "veteran_raider", "raidermaster",
-            "raiderdestroyer", "frank_horrigan", "frank_transform", "frank_horrigan_weapon");
+            "fallout_inspired_power_armor:brotherhood_t_45soldier",
+            "fallout_inspired_power_armor:brotherhood_t_51",
+            "fallout_inspired_power_armor:brotherhood_t_60",
+            "fallout_inspired_power_armor:enclavex_01soldier",
+            "fallout_inspired_power_armor:enclave_x_02soldier",
+            "fallout_inspired_power_armor:enclave_x_03_soldier",
+            "fallout_inspired_power_armor:enclave_ap_soldier",
+            "fallout_inspired_power_armor:raider_leader",
+            "fallout_inspired_power_armor:armored_raider",
+            "fallout_inspired_power_armor:experienced_raider",
+            "fallout_inspired_power_armor:veteran_raider",
+            "fallout_inspired_power_armor:raidermaster",
+            "fallout_inspired_power_armor:raiderdestroyer",
+            "fallout_inspired_power_armor:frank_horrigan",
+            "fallout_inspired_power_armor:frank_transform",
+            "fallout_inspired_power_armor:frank_horrigan_weapon",
+            "fallout_additions:brotherhood_member");
 
     private NoPowerArmorMobs() {
     }
@@ -26,7 +39,7 @@ public final class NoPowerArmorMobs {
     @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent event) {
         ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(event.getEntity().getType());
-        if (id != null && id.getNamespace().equals("fallout_inspired_power_armor") && REMOVED.contains(id.getPath())) {
+        if (id != null && REMOVED.contains(id.toString())) {
             event.setCanceled(true);
         }
     }

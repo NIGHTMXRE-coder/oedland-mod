@@ -32,6 +32,12 @@ final class Ground {
                 ? ForgeRegistries.BLOCKS.getValue(id).defaultBlockState() : fallback.defaultBlockState();
     }
 
+    /** A block of another installed mod, or null if it is missing. */
+    static BlockState optionalBlock(String id) {
+        ResourceLocation key = new ResourceLocation(id);
+        return ForgeRegistries.BLOCKS.containsKey(key) ? ForgeRegistries.BLOCKS.getValue(key).defaultBlockState() : null;
+    }
+
     /** Smooth value noise in 0..1, identical across chunk borders. */
     static float noise(long seed, int x, int z, int scale) {
         int cellX = Math.floorDiv(x, scale);
