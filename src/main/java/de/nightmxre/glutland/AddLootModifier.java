@@ -10,6 +10,7 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraftforge.common.loot.IGlobalLootModifier;
 import net.minecraftforge.common.loot.LootModifier;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /** Shares the items of the installed Fallout mods between their containers. */
@@ -20,11 +21,18 @@ public class AddLootModifier extends LootModifier {
     private static final String MARS = "marsfalloutmobs:";
     private static final String ARMOR = "fallout_inspired_power_armor:";
 
-    private static final String[] AMMO = {"10mm_round", "38_round", "45_round", "308_round", "12_gauge_shell"};
-    private static final String[] PIPE_GUNS = {"pipe_pistol", "pipe_revolver", "pipe_rifle",
-            "pipe_bolt_action_pistol", "pipe_bolt_action_rifle"};
-    private static final String[] GOOD_GUNS = {"n99_10mm_pistol", "double_barrel_shotgun"};
+    private static final String[] AMMO = {"marsfallout:38_round", "marsfallout:45_round",
+            "marsfallout:308_round", "marsfallout:12_gauge_shell"};
+    private static final String[] PIPE_GUNS = {"marsfallout:pipe_pistol", "marsfallout:pipe_revolver",
+            "marsfallout:pipe_rifle", "marsfallout:pipe_bolt_action_pistol", "marsfallout:pipe_bolt_action_rifle"};
     private static final String[] PIECES = {"helmet", "chestplate", "leggings", "boots"};
+
+    // With the Fallout gunpack its 10mm pistol replaces the expansion's, so there is only one of each.
+    private static final String[] PACK_GUNS = {"fallout:10mm_pistol", "fallout:assault_rifle",
+            "marsfallout:double_barrel_shotgun"};
+    private static final String[] PLAIN_GUNS = {"marsfallout:n99_10mm_pistol", "marsfallout:double_barrel_shotgun"};
+    private static final String[] PACK_AMMO = {"fallout:10mm", "tacz:556x45"};
+    private static final String[] PLAIN_AMMO = {"marsfallout:10mm_round"};
 
     public AddLootModifier(LootItemCondition[] conditions) {
         super(conditions);
@@ -37,17 +45,20 @@ public class AddLootModifier extends LootModifier {
         if (!path.startsWith("chests/")) return loot;
         RandomSource random = context.getRandom();
         boolean mars = table.getNamespace().equals("marsfalloutmobs");
+        boolean pack = ModList.get().isLoaded("tacz_fallout");
 
         // The expansion's own chests already hold its guns and supplies.
         if (!mars) {
             if (random.nextFloat() < 0.30f) {
-                tacz(loot, "tacz:ammo", "AmmoId", pick(random, AMMO), 6 + random.nextInt(19));
+                String ammo = random.nextFloat() < 0.4f
+                        ? pick(random, pack ? PACK_AMMO : PLAIN_AMMO) : pick(random, AMMO);
+                ammo(loot, ammo, 6 + random.nextInt(19));
             }
             float gun = random.nextFloat();
             if (gun < 0.015f) {
-                tacz(loot, "tacz:modern_kinetic_gun", "GunId", pick(random, GOOD_GUNS), 1);
+                gun(loot, pick(random, pack ? PACK_GUNS : PLAIN_GUNS));
             } else if (gun < 0.06f) {
-                tacz(loot, "tacz:modern_kinetic_gun", "GunId", pick(random, PIPE_GUNS), 1);
+                gun(loot, pick(random, PIPE_GUNS));
             }
         }
 
@@ -61,13 +72,25 @@ public class AddLootModifier extends LootModifier {
 
         if (path.equals("chests/bo_stier_1")) {
             armor(loot, random, 0.20f, "t_45_", "t_60_");
-            if (random.nextFloat() < 0.08f) add(loot, ARMOR + "laser_rifle", 1);
+            if (random.nextFloat() < 0.08f) {
+                if (pack) {
+                    gun(loot, random.nextBoolean() ? "fallout:laser_pistol" : "fallout:laser_rifle");
+                    ammo(loot, "fallout:fusion_cell", 12 + random.nextInt(13));
+                } else {
+                    add(loot, ARMOR + "laser_rifle", 1);
+                }
+            }
         } else if (path.equals("chests/enclavelootable")) {
             armor(loot, random, 0.20f, "xo_1_");
             if (random.nextFloat() < 0.08f) add(loot, ARMOR + "plasma_rifle", 1);
+            if (pack && random.nextFloat() < 0.04f) {
+                gun(loot, "fallout:gauss_rifle");
+                ammo(loot, "fallout:2mm_ec", 4 + random.nextInt(6));
+            }
         } else if (path.startsWith("chests/militarytier_") || path.equals("chests/vault/armory")) {
             armor(loot, random, 0.07f, "t_45_", "t_5_1_");
             if (random.nextFloat() < 0.10f) add(loot, ARMOR + "fusion_core", 1);
+            if (pack && random.nextFloat() < 0.10f) ammo(loot, "fallout:fusion_cell", 6 + random.nextInt(11));
         }
         return loot;
     }
@@ -89,11 +112,16 @@ public class AddLootModifier extends LootModifier {
         return stack;
     }
 
-    private static void tacz(ObjectArrayList<ItemStack> loot, String itemId, String key, String name, int count) {
-        ItemStack stack = add(loot, itemId, count);
+    private static void ammo(ObjectArrayList<ItemStack> loot, String ammoId, int count) {
+        ItemStack stack = add(loot, "tacz:ammo", count);
+        if (!stack.isEmpty()) stack.getOrCreateTag().putString("AmmoId", ammoId);
+    }
+
+    private static void gun(ObjectArrayList<ItemStack> loot, String gunId) {
+        ItemStack stack = add(loot, "tacz:modern_kinetic_gun", 1);
         if (stack.isEmpty()) return;
-        stack.getOrCreateTag().putString(key, "marsfallout:" + name);
-        if (key.equals("GunId")) stack.getOrCreateTag().putString("GunFireMode", "SEMI");
+        stack.getOrCreateTag().putString("GunId", gunId);
+        stack.getOrCreateTag().putString("GunFireMode", gunId.endsWith("assault_rifle") ? "AUTO" : "SEMI");
     }
 
     @Override

@@ -55,48 +55,6 @@
       "weight": 8,
       "minCount": 1,
       "maxCount": 2
-    },
-    {
-      "type": "fallout_inspired_power_armor:mutant",
-      "weight": 6,
-      "minCount": 1,
-      "maxCount": 2
-    },
-    {
-      "type": "fallout_inspired_power_armor:centuar",
-      "weight": 4,
-      "minCount": 1,
-      "maxCount": 1
-    },
-    {
-      "type": "fallout_inspired_power_armor:brotherhood_t_45soldier",
-      "weight": 4,
-      "minCount": 1,
-      "maxCount": 2
-    },
-    {
-      "type": "fallout_inspired_power_armor:brotherhood_t_51",
-      "weight": 3,
-      "minCount": 1,
-      "maxCount": 2
-    },
-    {
-      "type": "fallout_inspired_power_armor:brotherhood_t_60",
-      "weight": 2,
-      "minCount": 1,
-      "maxCount": 1
-    },
-    {
-      "type": "fallout_inspired_power_armor:enclavex_01soldier",
-      "weight": 3,
-      "minCount": 1,
-      "maxCount": 2
-    },
-    {
-      "type": "fallout_inspired_power_armor:enclave_x_02soldier",
-      "weight": 2,
-      "minCount": 1,
-      "maxCount": 1
     }
   ]
 }
