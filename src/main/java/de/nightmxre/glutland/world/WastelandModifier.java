@@ -45,6 +45,14 @@ public record WastelandModifier(HolderSet<Biome> biomes, HolderSet<PlacedFeature
                 .map(key -> key.location().getPath().equals("spring_water")).orElse(false));
         features.forEach(feature -> generation.getFeatures(GenerationStep.Decoration.TOP_LAYER_MODIFICATION).add(feature));
 
+        // Icebergs and ice spikes would be left hanging over the dried out seas.
+        for (GenerationStep.Decoration step : new GenerationStep.Decoration[] {
+                GenerationStep.Decoration.LOCAL_MODIFICATIONS, GenerationStep.Decoration.SURFACE_STRUCTURES}) {
+            builder.getGenerationSettings().getFeatures(step).removeIf(feature -> feature.unwrapKey()
+                    .map(key -> key.location().getNamespace().equals("minecraft")
+                            && (key.location().getPath().startsWith("ice") || key.location().getPath().equals("blue_ice")))
+                    .orElse(false));
+        }
         for (MobCategory category : new MobCategory[] {MobCategory.CREATURE, MobCategory.MONSTER}) {
             builder.getMobSpawnSettings().getSpawner(category).removeIf(spawn -> {
                 ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(spawn.type);

@@ -27,7 +27,7 @@ import java.util.stream.Stream;
 
 /**
  * Puts life on the surface around players. Most creatures of the installed mods only appear in the dark,
- * and the armored faction soldiers never despawn when spawned by the game, so both are handled here.
+ * and the super mutants never despawn when spawned by the game, so both are handled here.
  */
 @Mod.EventBusSubscriber(modid = "glutland")
 public final class WastelandSpawner {
@@ -51,9 +51,7 @@ public final class WastelandSpawner {
     };
     private static final Set<String> ROAMER_IDS = Stream.of(ROAMERS).map(Group::id).collect(Collectors.toSet());
 
-    private static final String ARMOR = "fallout_inspired_power_armor:";
-    private static final String[] BROTHERHOOD = {"brotherhood_t_45soldier", "brotherhood_t_51", "brotherhood_t_60"};
-    private static final String[] ENCLAVE = {"enclavex_01soldier", "enclave_x_02soldier"};
+    private static final String SQUAD = "fallout_inspired_power_armor:";
 
     private WastelandSpawner() {
     }
@@ -70,8 +68,8 @@ public final class WastelandSpawner {
             if (player.isSpectator()) continue;
             RandomSource random = level.getRandom();
             if (random.nextFloat() < 0.4f) roam(level, player, random);
-            // One chance in 144 every five seconds: a patrol about every twelve minutes.
-            if (random.nextInt(144) == 0) patrol(level, player, random);
+            // One chance in 480 every five seconds: super mutants about every forty minutes.
+            if (random.nextInt(480) == 0) patrol(level, player, random);
         }
     }
 
@@ -101,23 +99,8 @@ public final class WastelandSpawner {
         BlockPos center = around(level, player, random, 48, 72);
         if (center == null) return;
 
-        List<String> members = new ArrayList<>();
-        float kind = random.nextFloat();
-        if (kind < 0.5f) {
-            String soldier = ARMOR + BROTHERHOOD[random.nextInt(BROTHERHOOD.length)];
-            members.add(soldier);
-            members.add(soldier);
-        } else if (kind < 0.7f) {
-            String soldier = ARMOR + ENCLAVE[random.nextInt(ENCLAVE.length)];
-            members.add(soldier);
-            members.add(soldier);
-        } else {
-            members.add(ARMOR + "mutant");
-            members.add(ARMOR + "mutant");
-            members.add(ARMOR + "centuar");
-        }
-        for (String member : members) {
-            Entity entity = spawn(level, member, center, random);
+        for (String member : new String[] {"mutant", "mutant", "centuar"}) {
+            Entity entity = spawn(level, SQUAD + member, center, random);
             if (entity != null) entity.getPersistentData().putBoolean(PATROL_TAG, true);
         }
     }

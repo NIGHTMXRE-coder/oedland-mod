@@ -8,6 +8,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -34,6 +35,7 @@ public class SurfaceFeature extends Feature<NoneFeatureConfiguration> {
 
         for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++) {
             for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) {
+                drain(level, pos, x, z);
                 pos.set(x, Ground.surface(level, x, z).getY() - 1, z);
                 BlockState state = level.getBlockState(pos);
                 while (pos.getY() > level.getMinBuildHeight() && removable(state, pos.getY())) {
@@ -50,16 +52,40 @@ public class SurfaceFeature extends Feature<NoneFeatureConfiguration> {
                 }
             }
         }
+
+        // A chunk generated later can spill ice and water into its finished neighbours, so sweep those again.
+        for (int dx = -16; dx < 32; dx++) {
+            for (int dz = -16; dz < 32; dz++) {
+                if (dx >= 0 && dx < 16 && dz >= 0 && dz < 16) continue;
+                drain(level, pos, chunk.getMinBlockX() + dx, chunk.getMinBlockZ() + dz);
+            }
+        }
         return true;
+    }
+
+    /** Takes out all water and ice above the pool level, also under overhangs and in mid-air. */
+    private static void drain(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z) {
+        for (int y = Ground.surface(level, x, z).getY() - 1; y > POOL_LEVEL; y--) {
+            BlockState state = level.getBlockState(pos.set(x, y, z));
+            if (state.isAir()) continue;
+            if (wet(state) || state.is(BlockTags.ICE) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.POWDER_SNOW)) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+            } else if (state.hasProperty(BlockStateProperties.WATERLOGGED)
+                    && state.getValue(BlockStateProperties.WATERLOGGED)) {
+                level.setBlock(pos, state.setValue(BlockStateProperties.WATERLOGGED, false), 2);
+            }
+        }
+    }
+
+    private static boolean wet(BlockState state) {
+        return state.is(Blocks.WATER) || state.is(Blocks.KELP) || state.is(Blocks.KELP_PLANT)
+                || state.is(Blocks.SEAGRASS) || state.is(Blocks.TALL_SEAGRASS) || state.is(Blocks.BUBBLE_COLUMN);
     }
 
     private static boolean removable(BlockState state, int y) {
         if (state.isAir()) return true;
         if (state.getFluidState().is(FluidTags.LAVA)) return false;
-        if (state.is(Blocks.WATER) || state.is(Blocks.KELP) || state.is(Blocks.KELP_PLANT)
-                || state.is(Blocks.SEAGRASS) || state.is(Blocks.TALL_SEAGRASS) || state.is(Blocks.BUBBLE_COLUMN)) {
-            return y > POOL_LEVEL;
-        }
+        if (wet(state)) return y > POOL_LEVEL;
         return state.canBeReplaced() || state.is(BlockTags.ICE) || state.is(BlockTags.SNOW)
                 || state.is(BlockTags.LEAVES) || state.is(BlockTags.FLOWERS) || state.is(BlockTags.CORALS)
                 || state.is(BlockTags.WALL_CORALS) || state.is(Blocks.LILY_PAD) || state.is(Blocks.SUGAR_CANE);
