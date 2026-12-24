@@ -23,9 +23,9 @@ final class DustPuff extends TextureSheetParticle {
 
         float shade = 0.85f + random.nextFloat() * 0.3f;
         if (cloud) {
-            quadSize = 1.6f + random.nextFloat() * 1.8f;
+            quadSize = 1.3f + random.nextFloat() * 1.4f;
             lifetime = 40 + random.nextInt(30);
-            fullAlpha = 0.34f;
+            fullAlpha = 0.3f;
             setColor(0.70f * shade, 0.54f * shade, 0.34f * shade);
         } else {
             quadSize = 0.03f + random.nextFloat() * 0.05f;

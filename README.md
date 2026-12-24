@@ -14,7 +14,8 @@ Staubsturm zum Ansehen: `/time set 30000`
 
 **Shader:** Complementary zeigt den Sturm von selbst. Bliss hat seinen Sandsturm nur in Wüsten; damit er
 überall kommt, in der Bliss-Zip `shaders/shaders.properties` öffnen und in der Zeile
-`uniform.float.sandStorm` den Teil `if(in(biome, 5, 26, 27, 28), thunderStrength, 0)` durch `thunderStrength` ersetzen.
+`uniform.float.sandStorm` den Teil `if(in(biome, 5, 26, 27, 28), thunderStrength, 0)` durch `thunderStrength` ersetzen. In der Zeile
+`uniform.float.noPuddleAreas` alles nach dem `=` durch `smooth(0, 15,15)` ersetzen, sonst entstehen Pfützen.
 
 Änderungen an der Landschaft zeigen sich nur in neu erzeugten Welten.
 

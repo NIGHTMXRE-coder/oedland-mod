@@ -1,18 +1,14 @@
 package de.nightmxre.glutland.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import de.nightmxre.glutland.Glutland;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -20,7 +16,6 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.material.FogType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ViewportEvent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -35,7 +30,7 @@ public final class DustStorm {
     private static final float STORM_CHANCE = 0.3f;
     /** Ticks a storm takes to build up and to die down. */
     private static final int RAMP = 200;
-    private static final float SIGHT = 36f;
+    private static final float SIGHT = 30f;
 
     private static float strength;
     private static float lastStrength;
@@ -44,8 +39,6 @@ public final class DustStorm {
     private static float lastOpen;
     private static Wind wind;
     private static int windPause;
-    private static int age;
-    private static final ResourceLocation HAZE = new ResourceLocation("glutland", "textures/gui/dust_haze.png");
 
     private DustStorm() {
     }
@@ -82,7 +75,6 @@ public final class DustStorm {
         lastStrength = strength;
         lastOpen = open;
         if (minecraft.isPaused()) return;
-        age = (age + 1) % 100000;
 
         strength = Mth.approach(strength, forecast(level.getDayTime()), 0.01f);
         int light = level.getBrightness(LightLayer.SKY, BlockPos.containing(minecraft.player.getEyePosition()));
@@ -107,7 +99,7 @@ public final class DustStorm {
         float amount = strength * open;
 
         // The fractions add up over several ticks.
-        int clouds = (int) (amount * 1.6f + random.nextFloat() * 0.999f);
+        int clouds = (int) (amount * 2.5f + random.nextFloat() * 0.999f);
         for (int i = 0; i < clouds; i++) {
             double direction = random.nextDouble() * Math.PI * 2;
             double distance = 7 + random.nextDouble() * 19;
@@ -118,12 +110,12 @@ public final class DustStorm {
                     windX * 0.28, (random.nextDouble() - 0.5) * 0.02, windZ * 0.28);
         }
 
-        int specks = (int) (amount * 18);
+        int specks = (int) (amount * 60);
         for (int i = 0; i < specks; i++) {
             puff(minecraft, level, Glutland.DUST_SPECK.get(),
-                    minecraft.player.getX() + (random.nextDouble() - 0.5) * 24 - windX * 7,
+                    minecraft.player.getX() + (random.nextDouble() - 0.5) * 22 - windX * 7,
                     minecraft.player.getY() + random.nextDouble() * 8 - 2,
-                    minecraft.player.getZ() + (random.nextDouble() - 0.5) * 24 - windZ * 7,
+                    minecraft.player.getZ() + (random.nextDouble() - 0.5) * 22 - windZ * 7,
                     windX * 0.7, (random.nextDouble() - 0.5) * 0.1, windZ * 0.7);
         }
     }
@@ -147,38 +139,6 @@ public final class DustStorm {
         float storm = Mth.lerp(event.renderTickTime, lastStrength, strength);
         level.setRainLevel(storm);
         level.setThunderLevel(storm);
-    }
-
-    /** Sheets of dust blowing past the eyes, with or without shaders. */
-    static void haze(ForgeGui gui, GuiGraphics graphics, float partialTick, int width, int height) {
-        float storm = felt(partialTick) * Mth.lerp(partialTick, lastOpen, open);
-        Minecraft minecraft = Minecraft.getInstance();
-        if (storm <= 0.01f || minecraft.player == null || minecraft.level == null) return;
-        float light = 0.2f + 0.8f * daylight(minecraft.level, partialTick);
-        float time = age + partialTick;
-        // Turning the head moves the dust, so it does not look stuck to the screen.
-        float turn = minecraft.player.getViewYRot(partialTick) / 100f * width;
-        float tilt = minecraft.player.getViewXRot(partialTick) / 70f * height;
-
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        int tint = FastColor.ARGB32.color((int) (storm * 36), (int) (184 * light), (int) (140 * light),
-                (int) (84 * light));
-        graphics.fill(0, 0, width, height, tint);
-        graphics.setColor(0.72f * light, 0.55f * light, 0.33f * light, storm * 0.28f);
-        sheet(graphics, width, height, width * 4 / 5, height * 3 / 4,
-                turn + time * width * 0.012f, tilt - time * height * 0.002f);
-        graphics.setColor(0.80f * light, 0.65f * light, 0.42f * light, storm * 0.20f);
-        sheet(graphics, width, height, width / 2, height * 2 / 5,
-                turn + time * width * 0.022f + width * 0.2f, tilt + Mth.sin(time / 40f) * height * 0.03f);
-        graphics.setColor(1f, 1f, 1f, 1f);
-    }
-
-    private static void sheet(GuiGraphics graphics, int width, int height, int tileWidth, int tileHeight,
-                              float shiftX, float shiftY) {
-        if (tileWidth <= 0 || tileHeight <= 0) return;
-        graphics.blit(HAZE, 0, 0, Mth.positiveModulo(shiftX, (float) tileWidth),
-                Mth.positiveModulo(shiftY, (float) tileHeight), width, height, tileWidth, tileHeight);
     }
 
     private static float daylight(ClientLevel level, float partialTick) {
