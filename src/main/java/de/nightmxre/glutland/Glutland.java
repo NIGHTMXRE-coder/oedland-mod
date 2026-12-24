@@ -30,8 +30,6 @@ public class Glutland {
 
     private static final DeferredRegister<ParticleType<?>> PARTICLES =
             DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, ID);
-    public static final RegistryObject<SimpleParticleType> DUST_CLOUD =
-            PARTICLES.register("dust_cloud", () -> new SimpleParticleType(false));
     public static final RegistryObject<SimpleParticleType> DUST_SPECK =
             PARTICLES.register("dust_speck", () -> new SimpleParticleType(false));
 

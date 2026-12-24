@@ -13,9 +13,7 @@ public final class DustStormSetup {
 
     @SubscribeEvent
     public static void particles(RegisterParticleProvidersEvent event) {
-        event.registerSpriteSet(Glutland.DUST_CLOUD.get(), sprites -> (type, level, x, y, z, speedX, speedY, speedZ) ->
-                new DustPuff(level, x, y, z, speedX, speedY, speedZ, sprites, true));
         event.registerSpriteSet(Glutland.DUST_SPECK.get(), sprites -> (type, level, x, y, z, speedX, speedY, speedZ) ->
-                new DustPuff(level, x, y, z, speedX, speedY, speedZ, sprites, false));
+                new DustPuff(level, x, y, z, speedX, speedY, speedZ, sprites));
     }
 }

@@ -98,18 +98,6 @@ public final class DustStorm {
         double windZ = Math.sin(angle);
         float amount = strength * open;
 
-        // The fractions add up over several ticks.
-        int clouds = (int) (amount * 2.5f + random.nextFloat() * 0.999f);
-        for (int i = 0; i < clouds; i++) {
-            double direction = random.nextDouble() * Math.PI * 2;
-            double distance = 7 + random.nextDouble() * 19;
-            puff(minecraft, level, Glutland.DUST_CLOUD.get(),
-                    minecraft.player.getX() + Math.cos(direction) * distance - windX * 7,
-                    minecraft.player.getY() + random.nextDouble() * 7 - 1,
-                    minecraft.player.getZ() + Math.sin(direction) * distance - windZ * 7,
-                    windX * 0.28, (random.nextDouble() - 0.5) * 0.02, windZ * 0.28);
-        }
-
         int specks = (int) (amount * 60);
         for (int i = 0; i < specks; i++) {
             puff(minecraft, level, Glutland.DUST_SPECK.get(),

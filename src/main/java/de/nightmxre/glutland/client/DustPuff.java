@@ -6,12 +6,12 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.core.BlockPos;
 
-/** Dust carried by the storm: large soft clouds far off and specks of grit close by. */
+/** A speck of grit carried by the storm. */
 final class DustPuff extends TextureSheetParticle {
-    private final float fullAlpha;
+    private static final float FULL_ALPHA = 0.9f;
 
     DustPuff(ClientLevel level, double x, double y, double z, double speedX, double speedY, double speedZ,
-             SpriteSet sprites, boolean cloud) {
+             SpriteSet sprites) {
         super(level, x, y, z);
         pickSprite(sprites);
         xd = speedX;
@@ -22,17 +22,9 @@ final class DustPuff extends TextureSheetParticle {
         gravity = 0f;
 
         float shade = 0.85f + random.nextFloat() * 0.3f;
-        if (cloud) {
-            quadSize = 1.3f + random.nextFloat() * 1.4f;
-            lifetime = 40 + random.nextInt(30);
-            fullAlpha = 0.3f;
-            setColor(0.70f * shade, 0.54f * shade, 0.34f * shade);
-        } else {
-            quadSize = 0.03f + random.nextFloat() * 0.05f;
-            lifetime = 14 + random.nextInt(14);
-            fullAlpha = 0.9f;
-            setColor(0.48f * shade, 0.36f * shade, 0.22f * shade);
-        }
+        quadSize = 0.03f + random.nextFloat() * 0.05f;
+        lifetime = 14 + random.nextInt(14);
+        setColor(0.48f * shade, 0.36f * shade, 0.22f * shade);
         alpha = 0f;
     }
 
@@ -41,7 +33,7 @@ final class DustPuff extends TextureSheetParticle {
         super.tick();
         if (removed) return;
         float fade = Math.min(1f, Math.min(age / 8f, (lifetime - age) / 12f));
-        alpha = fullAlpha * Math.max(0f, fade);
+        alpha = FULL_ALPHA * Math.max(0f, fade);
         // Gone as soon as it drifts into a house or a hillside.
         if (age % 3 == 0 && !level.canSeeSky(BlockPos.containing(x, y, z))) remove();
     }
@@ -49,11 +41,5 @@ final class DustPuff extends TextureSheetParticle {
     @Override
     public ParticleRenderType getRenderType() {
         return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
-    }
-
-    /** A cloud is far bigger than its hitbox, so it must not vanish when its centre leaves the screen. */
-    @Override
-    public boolean shouldCull() {
-        return false;
     }
 }
