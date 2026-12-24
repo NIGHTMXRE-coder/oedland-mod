@@ -17,6 +17,11 @@ Staubsturm zum Ansehen: `/time set 30000`
 `uniform.float.sandStorm` den Teil `if(in(biome, 5, 26, 27, 28), thunderStrength, 0)` durch `thunderStrength` ersetzen. In der Zeile
 `uniform.float.noPuddleAreas` alles nach dem `=` durch `smooth(0, 15,15)` ersetzen, sonst entstehen Pfützen.
 
+**Power-Rüstung:** braucht den Fusionskern im Inventar. Teile lassen sich auch von Hand anziehen;
+aussteigen mit **N**.
+
+Beim ersten Start ist die Minecraft-Musik aus und **R** lädt keine Shader mehr neu.
+
 Änderungen an der Landschaft zeigen sich nur in neu erzeugten Welten.
 
 Die fertige Jar liegt nach jedem Push unter **Actions → build → Artifacts**.
