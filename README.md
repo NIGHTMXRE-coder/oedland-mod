@@ -10,6 +10,9 @@ Wird zusätzlich eingebunden, wenn installiert:
 - **Fallout Additions**: Kleidung in den Truhen, Möbel und Spielhallen in den Ruinen, Supermutanten und Nightstalker.
 - **TaCZ Fallout Gunpack**: seine Waffen liegen in den Truhen.
 
+Gegner sind selten, auch nachts. Raider halten sich vor allem in Städten (**The Lost Cities**, wenn installiert)
+und in Raiderlagern auf. Der Tag dauert doppelt so lange wie sonst.
+
 Staubsturm zum Ansehen: `/time set 30000`
 
 **Shader:** Complementary zeigt den Sturm von selbst. Bliss hat seinen Sandsturm nur in Wüsten; damit er

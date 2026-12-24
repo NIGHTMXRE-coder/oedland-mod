@@ -21,8 +21,6 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -35,28 +33,33 @@ public final class WastelandSpawner {
     /** For lone creatures that, like the patrols, would never despawn on their own. */
     private static final String STRAY_TAG = "glutland_stray";
     private static final String ADDITIONS = "fallout_additions:";
-    private static final int ROAMER_CAP = 9;
+    private static final int ROAMER_CAP = 3;
+    private static final int CITY_ROAMER_CAP = 8;
 
     private record Group(String id, int weight, int min, int max) {}
 
+    /** Out in the open it is mostly animals and the odd ghoul. */
     private static final Group[] ROAMERS = {
-            new Group("marsfalloutmobs:feral_ghoul", 22, 1, 3),
-            new Group("marsfalloutmobs:radroach", 14, 2, 3),
+            new Group("marsfalloutmobs:feral_ghoul", 22, 1, 2),
+            new Group("marsfalloutmobs:radroach", 14, 1, 3),
             new Group("marsfalloutmobs:mole_rat", 10, 1, 2),
-            new Group("marsfalloutmobs:gecko", 10, 2, 3),
+            new Group("marsfalloutmobs:gecko", 10, 1, 2),
             new Group("marsfalloutmobs:radscorpion", 6, 1, 1),
-            new Group("marsfalloutmobs:raider", 12, 1, 3),
+            new Group("marsfalloutmobs:raider", 3, 1, 2),
             new Group("marsfalloutmobs:yao_guai", 2, 1, 1),
-            new Group("fallout_wastelands_:raiderscavanger", 12, 1, 3),
-            new Group("fallout_wastelands_:raider_dustwalker", 6, 1, 2),
-            new Group("fallout_wastelands_:cannibal_00", 4, 1, 2),
-            new Group("fallout_wastelands_:lobotomite_walker", 3, 1, 2),
+            new Group("fallout_wastelands_:raiderscavanger", 2, 1, 2),
             // Only there with Fallout Additions; the two robots leave players alone.
-            new Group("fallout_additions:nightstalker", 6, 1, 2),
+            new Group("fallout_additions:nightstalker", 4, 1, 1),
             new Group("fallout_additions:mr_handy", 2, 1, 1),
             new Group("fallout_additions:securitron_police", 1, 1, 1),
     };
-    private static final Set<String> ROAMER_IDS = Stream.of(ROAMERS).map(Group::id).collect(Collectors.toSet());
+    private static final Group[] CITY_ROAMERS = {
+            new Group("marsfalloutmobs:raider", 12, 2, 3),
+            new Group("fallout_wastelands_:raiderscavanger", 12, 1, 3),
+            new Group("fallout_wastelands_:raider_dustwalker", 6, 1, 2),
+            new Group("fallout_wastelands_:cannibal_00", 3, 1, 2),
+            new Group("marsfalloutmobs:feral_ghoul", 8, 1, 3),
+    };
 
     private static final String SQUAD = "fallout_inspired_power_armor:";
 
@@ -74,18 +77,19 @@ public final class WastelandSpawner {
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator()) continue;
             RandomSource random = level.getRandom();
-            if (random.nextFloat() < 0.4f) roam(level, player, random);
-            // One chance in 480 every five seconds: super mutants about every forty minutes.
-            if (random.nextInt(480) == 0) patrol(level, player, random);
+            boolean city = Cities.at(level, player.blockPosition());
+            if (random.nextFloat() < (city ? 0.25f : 0.07f)) roam(level, player, random, city);
+            // One chance in 960 every five seconds: super mutants about every eighty minutes.
+            if (random.nextInt(960) == 0) patrol(level, player, random);
         }
     }
 
-    private static void roam(ServerLevel level, ServerPlayer player, RandomSource random) {
-        int nearby = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(80, 128, 80),
-                mob -> ROAMER_IDS.contains(String.valueOf(ForgeRegistries.ENTITY_TYPES.getKey(mob.getType())))).size();
-        if (nearby >= ROAMER_CAP) return;
+    private static void roam(ServerLevel level, ServerPlayer player, RandomSource random, boolean city) {
+        if (SpawnControl.around(level, player.blockPosition(), false) >= (city ? CITY_ROAMER_CAP : ROAMER_CAP)) {
+            return;
+        }
 
-        List<Group> available = Stream.of(ROAMERS)
+        List<Group> available = Stream.of(city ? CITY_ROAMERS : ROAMERS)
                 .filter(group -> ForgeRegistries.ENTITY_TYPES.containsKey(new ResourceLocation(group.id())))
                 .toList();
         int total = 0;

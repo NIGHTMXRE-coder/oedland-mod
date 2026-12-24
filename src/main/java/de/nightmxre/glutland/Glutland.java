@@ -13,6 +13,7 @@ import net.minecraftforge.common.loot.IGlobalLootModifier;
 import net.minecraftforge.common.world.BiomeModifier;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -44,5 +45,6 @@ public class Glutland {
         BIOME_MODIFIERS.register(bus);
         LOOT.register(bus);
         PARTICLES.register(bus);
+        bus.addListener((InterModEnqueueEvent event) -> Cities.askForLostCities());
     }
 }

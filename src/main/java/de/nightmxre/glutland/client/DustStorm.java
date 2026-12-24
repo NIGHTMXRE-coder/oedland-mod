@@ -52,7 +52,7 @@ public final class DustStorm {
     private static float storm(long day, long time) {
         if (day < 1 || (day != 1 && roll(day, 1) >= STORM_CHANCE)) return 0;
         long start = day * 24000L + (day == 1 ? 5800 : (long) (roll(day, 2) * 20000));
-        long end = start + 2400 + (long) (roll(day, 3) * 2400);
+        long end = start + 1200 + (long) (roll(day, 3) * 1800);
         return Mth.clamp(Math.min(time - start, end - time) / (float) RAMP, 0f, 1f);
     }
 
