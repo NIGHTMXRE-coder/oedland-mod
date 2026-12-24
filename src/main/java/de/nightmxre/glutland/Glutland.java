@@ -5,6 +5,8 @@ import de.nightmxre.glutland.world.DeadTreeFeature;
 import de.nightmxre.glutland.world.RuinFeature;
 import de.nightmxre.glutland.world.SurfaceFeature;
 import de.nightmxre.glutland.world.WastelandModifier;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraftforge.common.loot.IGlobalLootModifier;
@@ -14,6 +16,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
 
 @Mod(Glutland.ID)
 public class Glutland {
@@ -25,6 +28,13 @@ public class Glutland {
     private static final DeferredRegister<Codec<? extends IGlobalLootModifier>> LOOT =
             DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, ID);
 
+    private static final DeferredRegister<ParticleType<?>> PARTICLES =
+            DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, ID);
+    public static final RegistryObject<SimpleParticleType> DUST_CLOUD =
+            PARTICLES.register("dust_cloud", () -> new SimpleParticleType(false));
+    public static final RegistryObject<SimpleParticleType> DUST_SPECK =
+            PARTICLES.register("dust_speck", () -> new SimpleParticleType(false));
+
     public Glutland() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         FEATURES.register("surface", () -> new SurfaceFeature(NoneFeatureConfiguration.CODEC));
@@ -35,5 +45,6 @@ public class Glutland {
         FEATURES.register(bus);
         BIOME_MODIFIERS.register(bus);
         LOOT.register(bus);
+        PARTICLES.register(bus);
     }
 }
