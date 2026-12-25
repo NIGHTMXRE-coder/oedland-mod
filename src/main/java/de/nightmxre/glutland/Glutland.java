@@ -2,6 +2,7 @@ package de.nightmxre.glutland;
 
 import com.mojang.serialization.Codec;
 import de.nightmxre.glutland.world.DeadTreeFeature;
+import de.nightmxre.glutland.world.DoorFeature;
 import de.nightmxre.glutland.world.RuinFeature;
 import de.nightmxre.glutland.world.SurfaceFeature;
 import de.nightmxre.glutland.world.WastelandModifier;
@@ -39,6 +40,7 @@ public class Glutland {
         FEATURES.register("surface", () -> new SurfaceFeature(NoneFeatureConfiguration.CODEC));
         FEATURES.register("dead_tree", () -> new DeadTreeFeature(NoneFeatureConfiguration.CODEC));
         FEATURES.register("ruin", () -> new RuinFeature(NoneFeatureConfiguration.CODEC));
+        FEATURES.register("doors", () -> new DoorFeature(NoneFeatureConfiguration.CODEC));
         BIOME_MODIFIERS.register("wasteland", () -> WastelandModifier.CODEC);
         LOOT.register("add_loot", () -> AddLootModifier.CODEC);
         FEATURES.register(bus);

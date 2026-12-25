@@ -9,6 +9,10 @@ Glutland holt sie in die normale Welt und verbindet ihre Gegner und Beute.
 Wird zusätzlich eingebunden, wenn installiert:
 - **Fallout Additions**: Kleidung in den Truhen, Möbel und Spielhallen in den Ruinen, Supermutanten und Nightstalker.
 - **TaCZ Fallout Gunpack**: seine Waffen liegen in den Truhen.
+- **Ambient Sounds**: ohne Vogelstimmen.
+
+Rucksack aus **Sophisticated Backpacks** auf den Rücken: **Curios API** dazu installieren, dann gibt es im
+Inventar einen eigenen Rücken-Platz.
 
 Gegner sind selten, auch nachts. Raider halten sich vor allem in Städten (**The Lost Cities**, wenn installiert)
 und in Raiderlagern auf. Der Tag dauert doppelt so lange wie sonst.
